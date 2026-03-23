@@ -1,0 +1,451 @@
+T<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Emerse Emergency Fund Planner</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Interactive Assistant Mascot -->
+  <div id="assistantMascot" class="assistant-mascot">
+    <div class="mascot-bubble" id="mascotBubble">
+      <div class="mascot-text" id="mascotText">👋 Welcome to Emerse!</div>
+      <div class="mascot-arrow"></div>
+    </div>
+    <div class="mascot-character" id="mascotCharacter">🛡️</div>
+  </div>
+
+  <main class="wrap">
+    <nav class="nav">
+      <div class="brand">Emerse</div>
+      <div class="nav-cta">
+        <span id="userGreeting" class="hidden"></span>
+        <button id="logoutBtn" class="btn-small hidden">Logout</button>
+        <button id="startTop">Start Your Plan</button>
+      </div>
+    </nav>
+
+    <!-- Login/Register Modal -->
+    <div id="authModal" class="modal-overlay" style="display:flex">
+      <div class="modal-content">
+        <div class="modal-card">
+          <div class="auth-tabs">
+            <button class="auth-tab active" data-mode="signup">Sign Up</button>
+            <button class="auth-tab" data-mode="login">Login</button>
+          </div>
+          
+          <h2 id="authTitle">Welcome to Emerse</h2>
+          <p class="modal-subtitle" id="authSubtitle">Create your account to get personalized emergency fund insights and savings reminders</p>
+          
+          <!-- Sign Up Form -->
+          <form id="authForm" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input type="email" id="email" required placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input type="password" id="password" required placeholder="At least 6 characters" minlength="6">
+            </div>
+            <div class="form-group" id="confirmPasswordGroup">
+              <label for="confirmPassword">Confirm password</label>
+              <input type="password" id="confirmPassword" required placeholder="Re-enter password" minlength="6">
+            </div>
+            <button type="submit" class="btn primary full-width" id="authSubmitBtn">Create Account</button>
+          </form>
+          <p class="auth-note">Your data is stored securely and never shared.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reminder Preferences Modal -->
+    <div id="reminderModal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="modal-card">
+          <h2>Stay on track with reminders</h2>
+          <p class="modal-subtitle">Choose how often you'd like to receive savings reminders</p>
+          
+          <form id="reminderForm" class="reminder-form" novalidate>
+            <div class="form-group">
+              <label>Reminder frequency</label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="frequency" value="biweekly" required>
+                  <span class="radio-label">Biweekly reminders (every 2 weeks)</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="frequency" value="monthly" required>
+                  <span class="radio-label">Monthly reminders</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Contact method</label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="contact" value="email" required>
+                  <span class="radio-label">Email</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="contact" value="text" required>
+                  <span class="radio-label">Text message (SMS)</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn primary full-width">Start Your Plan</button>
+            <button type="button" id="skipReminders" class="btn ghost full-width">Skip for now</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <header class="hero">
+      <div class="hero-inner">
+        <h1>🗺️ Your Emergency Fund Roadmap Awaits</h1>
+        <p class="sub">Create your personalized plan in 5 minutes</p>
+        <p class="lead">Forget guessing. Emerse creates a <strong>step-by-step plan</strong> tailored to YOUR life. Answer a few questions about your income, expenses, and situation—then get a clear roadmap with milestones, savings goals, and a pathway to financial security.</p>
+        <div class="hero-actions">
+          <button id="startBtn" class="btn primary">🎯 Build Your Plan (Free)</button>
+          <button id="learnMoreBtn" class="btn ghost">See success stories first</button>
+        </div>
+      </div>
+      <div class="hero-graphic" aria-hidden="true">
+        <div class="card-graphic animated-float">🗺️</div>
+        <div class="hero-decoration hero-decoration-1">💰</div>
+        <div class="hero-decoration hero-decoration-2">📈</div>
+        <div class="hero-decoration hero-decoration-3">🎯</div>
+      </div>
+    </header>
+
+    <section class="section why">
+      <div class="section-inner">
+        <div class="section-with-mascot">
+          <div class="section-content">
+            <h2>Create Your Personalized Emergency Fund Plan</h2>
+            <p>Without a real plan, emergency savings feels impossible. Emerse changes that by analyzing <strong>your unique situation</strong>—income, expenses, dependents, insurance, and risk factors—to create a realistic, achievable plan. Not some generic "3-6 months" rule. <strong>YOUR number. Your timeline. Your milestones.</strong></p>
+            <p class="lead-highlight"><strong>What you get:</strong> A step-by-step savings roadmap with monthly goals, milestone celebrations, and the motivation to actually stick with it. Financial planning that works for real life.</p>
+          </div>
+          <div class="section-mascot">💭</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wizard hidden" id="wizardSection">
+      <div class="section-inner">
+        <h2>Start your personalized plan</h2>
+        <div class="wizard-container">
+          <div class="wizard-left">
+            <div class="wizard-wrap">
+              <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width:0%"></div>
+              </div>
+
+              <form id="wizardForm" class="wizard-form" novalidate>
+                <div class="steps" id="steps">
+                  <!-- Step templates injected by JS -->
+                </div>
+
+                <div class="wizard-actions">
+                  <button type="button" id="prevBtn" class="btn ghost" disabled>Back</button>
+                  <button type="button" id="nextBtn" class="btn primary">Next</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="wizard-right">
+            <div class="news-ticker">
+              <h3>💡 Tips & Facts</h3>
+              <div class="ticker-container" id="tickerContainer">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section results hidden" id="resultsSection">
+      <div class="section-inner">
+        <h2>🎉 Your Emerse Plan</h2>
+        
+        <div class="results-container">
+          <div class="results-left">
+            <div class="goal-summary-section">
+              <div class="card summary accent-gradient compact-goal">
+                <div class="goal-content">
+                  <div class="goal-label">Emergency Fund Goal</div>
+                  <div class="big-amount" id="recommendedFund">$0</div>
+                  <div class="risk-badge" id="riskBadge">Low Risk</div>
+                </div>
+              </div>
+              
+              <div class="card card-add-funds" style="order: 1;">
+                <h3>💰 Add Funds to Your Goal</h3>
+                <p class="funds-subtitle">Track your progress in real-time with bank-level security</p>
+                <div class="funds-input-group">
+                  <label>Add amount:</label>
+                  <div class="funds-input-wrapper">
+                    <span class="currency-symbol">$</span>
+                    <input type="number" id="addFundsInput" placeholder="Enter amount" min="1" step="1">
+                  </div>
+                </div>
+                <button id="addFundsBtn" class="btn primary full-width">Add to Fund</button>
+                <div class="funds-note">✓ Secure • Encrypted • Your data is never shared</div>
+              </div>
+
+              <div class="card stats-grid">
+                <div class="stat-item">
+                  <div class="label">Current savings</div>
+                  <div class="value accent" id="currentSavingsLbl">$0</div>
+                </div>
+                <div class="stat-item">
+                  <div class="label">Amount remaining</div>
+                  <div class="value warning" id="remainingLbl">$0</div>
+                </div>
+                <div class="stat-item">
+                  <div class="label">Monthly goal</div>
+                  <div class="value success" id="monthlyGoalLbl">$0</div>
+                </div>
+                <div class="stat-item">
+                  <div class="label">Months to reach</div>
+                  <div class="value" id="monthsLbl">0</div>
+                </div>
+                <div class="stat-item">
+                  <div class="label">Weekly goal</div>
+                  <div class="value success" id="weeklyLbl">$0</div>
+                </div>
+                <div class="stat-item">
+                  <div class="label">Progress</div>
+                  <div class="value" id="progressPct">0%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card milestones-card hidden" id="milestonesCard">
+              <h3>🏆 Your Milestones</h3>
+              <div class="milestones-tracker" id="milestonesTracker">
+                <!-- milestones injected when savings start -->
+              </div>
+              <div class="milestone-note">Hit each milestone and celebrate your progress toward complete financial security.</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="explain muted">Calculated based on income stability, insurance, dependents, housing, and environmental risk.</p>
+        <div class="result-actions">
+          <button id="saveBtn" class="btn primary">💾 Save Plan</button>
+          <button id="restartBtn" class="btn ghost">Restart</button>
+        </div>
+
+        <div class="results-right">
+          <div class="card plan-card gradient-purple">
+            <h4 class="plan-title">✨ Your Personalized Plan</h4>
+            <p class="plan-text">Save <strong id="frequencyAmount">$0</strong></p>
+            <p class="plan-frequency" id="planFrequency">Biweekly or Monthly</p>
+            <p class="plan-note">to reach your goal</p>
+          </div>
+
+          <div class="card financial-health-card">
+            <h3>💪 Your Financial Health Score</h3>
+            <div class="health-score" id="healthScore">
+              <div class="health-indicator" id="healthIndicator"></div>
+              <div class="health-label" id="healthLabel">Building Strength</div>
+            </div>
+            <div class="health-tips" id="healthTips">
+              <!-- tips injected -->
+            </div>
+          </div>
+
+          <div class="card partners-card">
+            <h3>🤝 Partner Discounts</h3>
+            <p class="partners-subtitle">We partner with trusted companies to help you save more</p>
+            <div class="partners-grid" id="partnersGrid">
+              <!-- partners injected -->
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="explain muted">Calculated based on income stability, insurance, dependents, housing, and environmental risk.</p>
+        <div class="result-actions">
+          <button id="saveBtn" class="btn primary">💾 Save Plan</button>
+          <button id="restartBtn" class="btn ghost">Restart</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section how" id="how">
+      <div class="section-inner">
+        <h2>Your 3-Step Planning Journey</h2>
+        <div class="how-grid">
+          <div class="how-step">
+            <div class="num">1</div>
+            <h4>📋 Answer Smart Questions</h4>
+            <p>Tell us about your income, expenses, dependents, and situation. We use this to build YOUR unique plan (not a generic one).</p>
+          </div>
+          <div class="how-step">
+            <div class="num">2</div>
+            <h4>🎯 Get Your Goal & Milestones</h4>
+            <p>Instantly see your personalized target, monthly savings goal, and milestone checkpoints. This is where your planning starts.</p>
+          </div>
+          <div class="how-step">
+            <div class="num">3</div>
+            <h4>🚀 Execute & Track Progress</h4>
+            <p>Follow your roadmap with confidence. Download your plan, get reminders, and celebrate milestones as you build financial security.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section planning-benefits" id="planning-benefits">
+      <div class="section-inner">
+        <h2>Why This Planning Approach Works</h2>
+        <div class="benefits-grid">
+          <div class="benefit-card">
+            <div class="benefit-icon">🎯</div>
+            <h4>Realistic Goals</h4>
+            <p>No more generic advice. Your plan is built from YOUR numbers, making it actually achievable.</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon">📈</div>
+            <h4>Track Progress</h4>
+            <p>See exactly how close you are to each milestone. Progress visualization keeps you motivated.</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon">🏆</div>
+            <h4>Celebrate Wins</h4>
+            <p>Hit a milestone? Get a celebration! Build momentum through tangible progress markers.</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon">📅</div>
+            <h4>Stay Accountable</h4>
+            <p>Reminders keep your plan top-of-mind. Weekly or monthly check-ins help you stick with it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section facts" id="facts">
+      <div class="section-inner">
+        <h2>Your Emergency Fund. Your Peace of Mind.</h2>
+        <div class="facts-grid">
+          <p class="section-lead">An emergency fund isn't just money sitting around. It's freedom. It's confidence. It's the difference between panic and a plan when life happens. Here's what it protects you from:</p>
+          <div class="facts-list">
+            <div class="fact-item">
+              <span class="fact-icon">💼</span>
+              <div>
+                <strong>Job loss</strong> — Continue paying bills while finding your next opportunity, without credit card debt.
+              </div>
+            </div>
+            <div class="fact-item">
+              <span class="fact-icon">🏥</span>
+              <div>
+                <strong>Medical emergencies</strong> — Cover deductibles, procedures, and time off work without financial stress.
+              </div>
+            </div>
+            <div class="fact-item">
+              <span class="fact-icon">🚗</span>
+              <div>
+                <strong>Unexpected repairs</strong> — Car breaks down? Roof leaks? Handle it without high-interest debt.
+              </div>
+            </div>
+            <div class="fact-item">
+              <span class="fact-icon">🏠</span>
+              <div>
+                <strong>Housing emergencies</strong> — Keep a roof over your head during unstable times or sudden moves.
+              </div>
+            </div>
+            <div class="fact-item">
+              <span class="fact-icon">⛈️</span>
+              <div>
+                <strong>Natural disasters</strong> — Recover and rebuild without being trapped by financial crisis.
+              </div>
+            </div>
+            <div class="fact-item">
+              <span class="fact-icon">😌</span>
+              <div>
+                <strong>Peace of mind</strong> — Sleep better. Stress less. Make smarter decisions when the pressure's on.
+              </div>
+            </div>
+          </div>
+          <p class="section-note"><strong>💡 Pro tip:</strong> Start with a $1,000 "starter fund" if the full goal feels overwhelming. Every dollar counts. Build from there. Emerse will show you the path.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section partners-section" id="partners">
+      <div class="section-inner">
+        <h2>Save More With Our Partners 🤝</h2>
+        <p class="section-lead">We collaborate with trusted companies to help you stretch your budget further. Your emergency fund plan is just the start—these partnerships help you save thousands more per year.</p>
+        <div class="partners-showcase">
+          <div class="partner-showcase-item">
+            <div class="partner-icon">🎓</div>
+            <div class="partner-detail">
+              <h4>UNiDAYS</h4>
+              <p>15% off thousands of brands for students and young adults</p>
+            </div>
+          </div>
+          <div class="partner-showcase-item">
+            <div class="partner-icon">🛒</div>
+            <div class="partner-detail">
+              <h4>Amazon Prime</h4>
+              <p>20% off Fresh groceries + free 2-day shipping</p>
+            </div>
+          </div>
+          <div class="partner-showcase-item">
+            <div class="partner-icon">🍔</div>
+            <div class="partner-detail">
+              <h4>DoorDash & GrubHub</h4>
+              <p>Free delivery on food ordering when you use our link</p>
+            </div>
+          </div>
+          <div class="partner-showcase-item">
+            <div class="partner-icon">📱</div>
+            <div class="partner-detail">
+              <h4>Mobile Carriers</h4>
+              <p>Exclusive switch deals with T-Mobile, Verizon, AT&T</p>
+            </div>
+          </div>
+        </div>
+        <p class="partners-note">When you complete your plan, you'll unlock your personalized list of discounts based on your spending categories. Start saving today.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-content">
+          <p><strong>Ready to Stop Guessing?</strong></p>
+          <p>Join thousands building emergency fund confidence with Emerse. Your personalized plan starts in 5 minutes.</p>
+          <button id="footerCTA" class="btn primary" style="margin-top:16px">Create Your Plan Now</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Help Chat Widget -->
+  <div id="chatWidget" class="chat-widget">
+    <div class="chat-header" onclick="toggleChat()">
+      <span>💬 Need Help?</span>
+      <span id="chatToggle" class="chat-toggle">+</span>
+    </div>
+    <div class="chat-body hidden">
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg bot">
+          <p>Hi! 👋 I'm Emerse's helpful assistant. Have questions about your emergency fund plan? I'm here to help!</p>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Ask me anything..." />
+        <button class="chat-send" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
